@@ -107,16 +107,32 @@ textarea{width:100%;min-height:7rem;border:1px solid var(--line);background:var(
 .stats{display:flex;gap:2rem;margin:1rem 0 2rem}
 .stats div{font-size:.9rem;color:var(--muted)}
 .stats b{display:block;font-family:var(--serif);font-weight:400;font-size:2.2rem;color:var(--ink);line-height:1.1}
-.path{list-style:none;margin:0;padding:0;position:relative}
-.path::before{content:"";position:absolute;left:5px;top:.6rem;bottom:.6rem;width:1px;background:var(--line)}
-.path li{position:relative;padding:0 0 1.75rem 1.75rem}
-.path li::before{content:"";position:absolute;left:0;top:.5rem;width:11px;height:11px;border-radius:50%;background:var(--gold)}
-.path li.empty::before{display:none}
-.path .d{font-size:.85rem;color:var(--muted)}
-.path .t{font-family:var(--serif);font-style:italic;font-size:1.35rem;line-height:1.25;margin:.1rem 0 .3rem}
-.path .r{margin:.25rem 0 0;font-size:.95rem}
-.path .m{font-size:.85rem;color:var(--muted)}
-.empty{color:var(--muted);padding-left:0 !important}
+/* Calendario de Mi camino: cuadro oscuro en los dos temas, el dorado marca los días escritos */
+.cal{--cal-bg:#16233A;--cal-ink:#E7ECF4;--cal-dim:#6F7D94;background:var(--cal-bg);color:var(--cal-ink);border-radius:20px;padding:.9rem .75rem 1rem;box-shadow:0 10px 30px -14px rgba(0,0,0,.35)}
+@media (prefers-color-scheme: dark){.cal{--cal-bg:#1D2943;border:1px solid var(--line)}}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 .6rem}
+.cal-head h2{font-size:1.3rem;text-align:center;flex:1}
+.cal-nav{width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:var(--cal-ink);display:grid;place-items:center}
+.cal-nav:active:not(:disabled){background:rgba(255,255,255,.08)}
+.cal-nav:disabled{opacity:.25;cursor:default}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
+.cal-wd span{text-align:center;font-size:.75rem;font-weight:600;letter-spacing:.05em;color:var(--cal-dim);padding:.2rem 0 .45rem}
+.cd{position:relative;height:44px;border:0;background:none;color:var(--cal-ink);font-size:.98rem;font-variant-numeric:tabular-nums;display:grid;place-items:center;padding:0}
+.cd span{width:36px;height:36px;border-radius:999px;display:grid;place-items:center;transition:background .15s,color .15s}
+.cd.out{color:var(--cal-dim);opacity:.45;cursor:default}
+.cd.future{color:var(--cal-dim);cursor:default}
+.cd.has::after{content:"";position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--gold)}
+.cd.today span{color:var(--gold);font-weight:700}
+.cd.sel span{background:var(--gold);color:#1a1405;font-weight:700}
+.cd:not(.out):not(.future):active span{background:rgba(255,255,255,.1)}
+
+/* Lo que se vivió el día elegido */
+.day{margin:1.5rem 0 0}
+.day-date{color:var(--muted);font-size:.9rem;margin:0 0 .6rem}
+.day .card .intention{font-size:clamp(1.6rem,6.5vw,2.1rem)}
+.day .notes{margin:1rem 0 0}
+.day-empty{color:var(--muted);margin:0}
+.day-empty .btn{margin-top:1rem}
 
 .settings h1{font-size:2rem;margin-bottom:1.5rem}
 .gh{font-family:var(--sans) !important;font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:1.75rem 0 .5rem 1rem}
@@ -204,6 +220,7 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
   <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="12" cy="18.5" r=".8"/></symbol>
 </svg>
@@ -291,7 +308,16 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
       <div><b id="st-days">0</b>días con propósito</div>
       <div><b id="st-streak">0</b>días seguidos</div>
     </div>
-    <ul class="path" id="path"></ul>
+    <div class="cal">
+      <div class="cal-head">
+        <button class="cal-nav" id="cal-prev" aria-label="Mes anterior"><svg class="ico" viewBox="0 0 24 24"><use href="#i-chev-l"/></svg></button>
+        <h2 id="cal-month" aria-live="polite"></h2>
+        <button class="cal-nav" id="cal-next" aria-label="Mes siguiente"><svg class="ico" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+      </div>
+      <div class="cal-grid cal-wd" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="cal-grid" id="cal-days"></div>
+    </div>
+    <section class="day" id="day" aria-live="polite"></section>
   </section>
 
   <section id="v-ajustes" class="view settings" aria-label="Ajustes">
@@ -565,17 +591,71 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
     if(!(state.days[keyOf(c)]&&state.days[keyOf(c)].intention))c.setDate(c.getDate()-1);
     while(state.days[keyOf(c)]&&state.days[keyOf(c)].intention){streak++;c.setDate(c.getDate()-1);}
     $('st-streak').textContent=streak;
-    var ul=$('path');ul.innerHTML='';
-    if(!keys.length){var e=document.createElement('li');e.className='empty';e.textContent='Aquí verás cada día que vivas con propósito. Empieza escribiendo tu intención en Hoy.';ul.appendChild(e);return;}
-    keys.forEach(function(k){
-      var d=state.days[k],li=document.createElement('li');
-      var ds=document.createElement('div');ds.className='d';ds.textContent=cap(fmt(fromKey(k),{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
-      var t=document.createElement('div');t.className='t';t.textContent=d.intention;
-      li.appendChild(ds);li.appendChild(t);
-      (d.notes||[]).forEach(function(n){var r=document.createElement('p');r.className='r';r.textContent=(n.at?hourOf(n.at)+' · ':'')+n.text;li.appendChild(r);});
-      if(d.remembered){var m=document.createElement('div');m.className='m';m.textContent='Lo recordé '+d.remembered+(d.remembered===1?' vez':' veces');li.appendChild(m);}
-      ul.appendChild(li);
-    });
+    renderCal();renderDay();
+  }
+
+  // Calendario: empieza en el mes de hoy y no deja pasar de él; atrás llega hasta el primer día escrito.
+  var calMonth=fromKey(todayKey);calMonth.setDate(1);
+  var selKey=todayKey;
+  function firstMonth(){
+    var ks=Object.keys(state.days).filter(function(k){return state.days[k].intention;}).sort();
+    var f=fromKey(ks[0]||todayKey);f.setDate(1);return f;
+  }
+  function renderCal(){
+    var y=calMonth.getFullYear(),m=calMonth.getMonth(),now=fromKey(todayKey);
+    $('cal-month').textContent=cap(fmt(calMonth,{month:'long',year:'numeric'}));
+    $('cal-prev').disabled=calMonth<=firstMonth();
+    $('cal-next').disabled=y===now.getFullYear()&&m===now.getMonth();
+    var grid=$('cal-days');grid.innerHTML='';
+    var start=new Date(y,m,1-((new Date(y,m,1).getDay()+6)%7)); // la semana empieza el lunes
+    for(var i=0;i<42;i++){
+      var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=keyOf(d);
+      if(i>=35&&d.getMonth()!==m)break;
+      var b=document.createElement('button'),s=document.createElement('span');
+      b.className='cd';s.textContent=d.getDate();b.appendChild(s);
+      var day=state.days[k];
+      if(d.getMonth()!==m){b.classList.add('out');b.disabled=true;b.setAttribute('aria-hidden','true');}
+      else if(k>todayKey){b.classList.add('future');b.disabled=true;}
+      else{
+        if(day&&day.intention)b.classList.add('has');
+        if(k===todayKey)b.classList.add('today');
+        if(k===selKey){b.classList.add('sel');b.setAttribute('aria-pressed','true');}
+        b.setAttribute('aria-label',fmt(d,{weekday:'long',day:'numeric',month:'long'})+(day&&day.intention?', escribiste':''));
+        b.onclick=(function(k){return function(){selKey=k;renderCal();renderDay();};})(k);
+      }
+      grid.appendChild(b);
+    }
+  }
+  $('cal-prev').onclick=function(){calMonth.setMonth(calMonth.getMonth()-1);renderCal();};
+  $('cal-next').onclick=function(){calMonth.setMonth(calMonth.getMonth()+1);renderCal();};
+
+  function renderDay(){
+    var box=$('day'),d=state.days[selKey];box.innerHTML='';
+    var h=document.createElement('p');h.className='day-date';
+    h.textContent=selKey===todayKey?'Hoy':cap(fmt(fromKey(selKey),{weekday:'long',day:'numeric',month:'long'}));
+    box.appendChild(h);
+    if(!d||!d.intention){
+      var e=document.createElement('p');e.className='day-empty';
+      if(selKey===todayKey){
+        e.textContent='Todavía no has escrito qué quieres recordar hoy.';
+        var go=document.createElement('button');go.className='btn gold';go.textContent='Escribirlo ahora';
+        go.onclick=function(){document.querySelector('nav button[data-v="hoy"]').click();};
+        e.appendChild(go);
+      }else e.textContent='Este día no escribiste nada. Toca un día con punto dorado para ver lo que recordaste.';
+      box.appendChild(e);return;
+    }
+    var card=document.createElement('article');card.className='card';
+    var t=document.createElement('p');t.className='intention';t.textContent=d.intention;card.appendChild(t);
+    if(d.remembered){var m=document.createElement('p');m.className='card-note';m.textContent='Lo recordé '+d.remembered+(d.remembered===1?' vez':' veces');card.appendChild(m);}
+    box.appendChild(card);
+    if(d.notes&&d.notes.length){
+      var ul=document.createElement('ul');ul.className='notes';
+      d.notes.forEach(function(n){
+        var li=document.createElement('li'),tm=document.createElement('time'),p=document.createElement('p');
+        tm.textContent=n.at?hourOf(n.at):'';p.textContent=n.text;li.appendChild(tm);li.appendChild(p);ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
   }
 
   // ---------- Compartir ----------
