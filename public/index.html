@@ -117,11 +117,12 @@ textarea{width:100%;min-height:7rem;border:1px solid var(--line);background:var(
 .cal-nav:disabled{opacity:.25;cursor:default}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0}
 .cal-wd span{text-align:center;font-size:.75rem;font-weight:600;letter-spacing:.05em;color:var(--cal-dim);padding:.2rem 0 .45rem}
-.cd{position:relative;height:44px;border:0;background:none;color:var(--cal-ink);font-size:.98rem;font-variant-numeric:tabular-nums;display:grid;place-items:center;padding:0}
+.cd{position:relative;height:50px;border:0;background:none;color:var(--cal-ink);font-size:.98rem;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:2px 0 0}
 .cd span{width:36px;height:36px;border-radius:999px;display:grid;place-items:center;transition:background .15s,color .15s}
 .cd.out{color:var(--cal-dim);opacity:.45;cursor:default}
 .cd.future{color:var(--cal-dim);cursor:default}
-.cd.has::after{content:"";position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--gold)}
+/* El punto va debajo del círculo, nunca encima: el círculo ocupa 2–38px y el punto 41–46px */
+.cd.has::after{content:"";position:absolute;top:41px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--gold)}
 .cd.today span{color:var(--gold);font-weight:700}
 .cd.sel span{background:var(--gold);color:#1a1405;font-weight:700}
 .cd:not(.out):not(.future):active span{background:rgba(255,255,255,.1)}
