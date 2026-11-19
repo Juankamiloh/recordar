@@ -15,13 +15,13 @@
 <meta name="theme-color" content="#0F1726" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#EEF2F7; --surface:#FFFFFF; --ink:#16233A; --muted:#5B6B82;
   --gold:#B7801C; --gold-soft:#F5E6C8; --line:#D6DEE9;
-  --serif:"Newsreader", Georgia, "Times New Roman", serif;
-  --sans:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Una sola letra, redondeada y amigable */
+  --sans:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
 }
@@ -31,7 +31,7 @@
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
 main{max-width:34rem;margin:0 auto;padding:1.5rem 1.25rem calc(7rem + env(safe-area-inset-bottom,0px))}
-h1,h2{font-family:var(--serif);font-weight:400;margin:0}
+h1,h2{font-family:var(--sans);font-weight:800;letter-spacing:-.01em;margin:0}
 button,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -46,7 +46,7 @@ button{cursor:pointer}
 .notice li{margin-bottom:.35rem}
 
 .ask h1{font-size:2.1rem;line-height:1.15;margin-bottom:1.25rem}
-textarea{width:100%;min-height:7rem;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:1rem;font-family:var(--serif);font-size:1.3rem;line-height:1.4;resize:vertical}
+textarea{width:100%;min-height:7rem;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:1rem;font-family:var(--sans);font-size:1.3rem;line-height:1.4;resize:vertical}
 /* Ideas que pasan como letras de noticiero, de derecha a izquierda */
 .ideas{margin:1.1rem -1.25rem 1.5rem}
 .ideas-l{margin:0 1.25rem .35rem;color:var(--muted);font-size:.8rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
@@ -54,7 +54,7 @@ textarea{width:100%;min-height:7rem;border:1px solid var(--line);background:var(
 .track{display:flex;width:max-content;animation:ticker var(--dur,60s) linear infinite}
 .lane:active .track{animation-play-state:paused}
 @media (hover:hover){.lane:hover .track{animation-play-state:paused}}
-.idea{flex:none;border:0;background:none;padding:.5rem 0;font-family:var(--serif);font-style:italic;font-size:1.15rem;color:var(--muted);white-space:nowrap}
+.idea{flex:none;border:0;background:none;padding:.5rem 0;font-family:var(--sans);font-weight:600;font-size:1.15rem;color:var(--muted);white-space:nowrap}
 .idea::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--gold);vertical-align:middle;margin:0 1.1rem}
 .idea:active{color:var(--ink)}
 .idea.picked{color:var(--gold)}
@@ -79,7 +79,7 @@ textarea{width:100%;min-height:7rem;border:1px solid var(--line);background:var(
 .icon-btn{width:40px;height:40px;margin:-.5rem -.6rem -.5rem 0;display:grid;place-items:center;border:0;border-radius:999px;background:transparent;color:var(--muted)}
 .icon-btn:active{background:var(--line)}
 .icon-btn .ico{width:20px;height:20px}
-.intention{font-family:var(--serif);font-style:italic;font-size:clamp(1.9rem,7.5vw,2.5rem);line-height:1.15;margin:0;overflow-wrap:anywhere}
+.intention{font-family:var(--sans);font-weight:700;font-size:clamp(1.9rem,7.5vw,2.5rem);line-height:1.15;margin:0;overflow-wrap:anywhere}
 .card-note{display:flex;gap:.5rem;align-items:flex-start;color:var(--muted);font-size:.92rem;line-height:1.4;margin:1.1rem 0 0;padding-top:.9rem;border-top:1px solid color-mix(in srgb,var(--gold) 22%,transparent)}
 .card-note .ico{width:18px;height:18px;margin-top:.1rem;color:var(--gold)}
 
@@ -104,9 +104,13 @@ textarea{width:100%;min-height:7rem;border:1px solid var(--line);background:var(
 .send .ico{width:20px;height:20px;stroke-width:2.2}
 .saved{color:var(--gold);font-size:.9rem;min-height:1.4em;margin:.4rem 0 0}
 
-.stats{display:flex;gap:2rem;margin:1rem 0 2rem}
-.stats div{font-size:.9rem;color:var(--muted)}
-.stats b{display:block;font-family:var(--serif);font-weight:400;font-size:2.2rem;color:var(--ink);line-height:1.1}
+/* Tres cuadros de números; el del mes lleva el dorado */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:1.1rem 0 1.25rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:.85rem .8rem .8rem;min-width:0}
+.stat b{display:block;font-size:2rem;font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat span{display:block;margin-top:.2rem;font-size:.82rem;line-height:1.25;color:var(--muted)}
+.stat.month{background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 30%,transparent)}
+.stat.month b{color:var(--gold)}
 /* Calendario de Mi camino: cuadro oscuro en los dos temas, el dorado marca los días escritos */
 .cal{--cal-bg:#16233A;--cal-ink:#E7ECF4;--cal-dim:#6F7D94;background:var(--cal-bg);color:var(--cal-ink);border-radius:20px;padding:.9rem .75rem 1rem;box-shadow:0 10px 30px -14px rgba(0,0,0,.35)}
 @media (prefers-color-scheme: dark){.cal{--cal-bg:#1D2943;border:1px solid var(--line)}}
@@ -167,7 +171,7 @@ button.row:active{background:var(--bg)}
 .w-slide[hidden]{display:none}
 .w-slide h2{font-size:2.3rem;line-height:1.1;margin:0 0 1rem}
 .w-slide p{font-size:1.1rem;color:var(--muted);margin:0 0 1rem}
-.w-verse{font-family:var(--serif);font-style:italic;font-size:1.25rem !important;color:var(--ink) !important;border-left:2px solid var(--gold);padding-left:1rem;margin-top:1rem !important}
+.w-verse{font-family:var(--sans);font-weight:600;font-size:1.25rem !important;color:var(--ink) !important;border-left:2px solid var(--gold);padding-left:1rem;margin-top:1rem !important}
 .w-art{margin:0 0 2rem}
 .w-sun{width:72px;height:72px;color:var(--gold)}
 .w-notif{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:.85rem 1rem;display:flex;gap:.75rem;align-items:flex-start;box-shadow:0 6px 24px rgba(0,0,0,.08)}
@@ -178,7 +182,7 @@ button.row:active{background:var(--bg)}
 .w-notif small{margin-left:auto;color:var(--muted);font-size:.8rem;white-space:nowrap}
 .w-path{list-style:none;margin:0;padding:0;position:relative}
 .w-path::before{content:"";position:absolute;left:5px;top:.5rem;bottom:.5rem;width:1px;background:var(--line)}
-.w-path li{position:relative;padding:0 0 1rem 1.6rem;font-family:var(--serif);font-style:italic;font-size:1.15rem}
+.w-path li{position:relative;padding:0 0 1rem 1.6rem;font-family:var(--sans);font-weight:600;font-size:1.15rem}
 .w-path li::before{content:"";position:absolute;left:0;top:.45rem;width:11px;height:11px;border-radius:50%;background:var(--gold)}
 .w-path li small{display:block;font-family:var(--sans);font-style:normal;font-size:.8rem;color:var(--muted)}
 .dots{display:flex;gap:.45rem;justify-content:center;margin:0 0 1.25rem}
@@ -306,8 +310,9 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
   <section id="v-camino" class="view" aria-label="Mi camino">
     <h1 style="font-size:2rem">Mi camino</h1>
     <div class="stats">
-      <div><b id="st-days">0</b>días con propósito</div>
-      <div><b id="st-streak">0</b>días seguidos</div>
+      <div class="stat month"><b id="st-month">0</b><span id="st-month-l">días este mes</span></div>
+      <div class="stat"><b id="st-streak">0</b><span>días seguidos</span></div>
+      <div class="stat"><b id="st-days">0</b><span>días en total</span></div>
     </div>
     <div class="cal">
       <div class="cal-head">
@@ -607,6 +612,11 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
     $('cal-month').textContent=cap(fmt(calMonth,{month:'long',year:'numeric'}));
     $('cal-prev').disabled=calMonth<=firstMonth();
     $('cal-next').disabled=y===now.getFullYear()&&m===now.getMonth();
+    // El cuadro dorado cuenta los días escritos del mes que se ve en el calendario.
+    var pre=y+'-'+String(m+1).padStart(2,'0')+'-',inMonth=Object.keys(state.days).filter(function(k){return k.indexOf(pre)===0&&state.days[k].intention;}).length;
+    var isNow=y===now.getFullYear()&&m===now.getMonth();
+    $('st-month').textContent=inMonth;
+    $('st-month-l').textContent=(inMonth===1?'día ':'días ')+(isNow?'este mes':'en '+fmt(calMonth,{month:'long'}));
     var grid=$('cal-days');grid.innerHTML='';
     var start=new Date(y,m,1-((new Date(y,m,1).getDay()+6)%7)); // la semana empieza el lunes
     for(var i=0;i<42;i++){
