@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Panel de Recordar hoy</title>
+<link rel="icon" href="/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF2F7;--surface:#FFFFFF;--ink:#16233A;--muted:#5B6B82;--gold:#B7801C;--gold-soft:#F5E6C8;--line:#D6DEE9}
+@media (prefers-color-scheme: dark){:root{--bg:#0F1726;--surface:#182238;--ink:#E7ECF4;--muted:#93A1B8;--gold:#E3B458;--gold-soft:#2C2A22;--line:#26324A}}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Nunito",system-ui,sans-serif}
+main{max-width:40rem;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 1.5rem) 1.25rem 6rem}
+h1{font-size:2rem;font-weight:800;margin:0 0 1rem}
+h2{font-size:1.35rem;font-weight:800;margin:2rem 0 .75rem}
+label{display:block;font-weight:600;margin:0 0 .4rem}
+input{width:100%;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:.8rem 1rem}
+button{font:inherit;font-weight:600;border:0;border-radius:999px;padding:.85rem 1.2rem;margin-top:.75rem;width:100%;background:var(--gold);color:#1a1405;cursor:pointer}
+button:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.muted{color:var(--muted);font-size:.92rem;margin:.6rem 0 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.box,.ans{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:.9rem 1rem}
+.box.main{background:var(--gold-soft);grid-column:1/-1}
+.box b{display:block;font-size:2rem;font-weight:800;line-height:1.1}
+.box span{font-size:.85rem;color:var(--muted)}
+.ans{margin-bottom:.7rem}
+.ans .who{color:var(--muted);font-size:.85rem;margin:0}
+.ans h3{font-size:.85rem;color:var(--gold);margin:.7rem 0 0}
+.ans p{margin:.1rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+  <h1>Panel de Recordar hoy</h1>
+  <form id="login">
+    <label for="key">Clave del panel</label>
+    <input id="key" type="password" autocomplete="current-password" required>
+    <button id="enter">Entrar</button>
+    <p class="muted" id="msg" role="alert"></p>
+  </form>
+  <div id="data" hidden>
+    <h2 style="margin-top:0">Cuánta gente la usa</h2>
+    <div class="grid" id="uso"></div>
+    <p class="muted">Solo cuenta a quienes tienen las notificaciones activas. Quien usa la app sin ellas no aparece, y una persona con dos teléfonos cuenta dos veces.</p>
+    <h2 id="ans-h">Respuestas</h2>
+    <div id="ans"></div>
+  </div>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function el(tag,cls,text){var e=document.createElement(tag);e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  function render(d){
+    [['conNotificaciones','con notificaciones activas'],['escribieronHoy','escribieron hoy'],['escribieron7','escribieron en 7 días'],['escribieron30','escribieron en 30 días'],['abrieron7','abrieron la app en 7 días']].forEach(function(x,i){
+      var b=el('div','box'+(i?'':' main'));b.appendChild(el('b','',d.uso[x[0]]));b.appendChild(el('span','',x[1]));$('uso').appendChild(b);
+    });
+    $('ans-h').textContent='Respuestas ('+d.total+')';
+    if(!d.respuestas.length)$('ans').appendChild(el('p','muted','Todavía nadie ha respondido la encuesta.'));
+    d.respuestas.forEach(function(r){
+      var a=el('article','ans');
+      a.appendChild(el('p','who',(r.nombre||'Sin nombre')+' · '+new Date(r.at).toLocaleString('es',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'})));
+      [['gusta','Le gusta'],['noGusta','No le gusta'],['mejorar','Mejoraría']].forEach(function(q){if(r[q[0]]){a.appendChild(el('h3','',q[1]));a.appendChild(el('p','',r[q[0]]));}});
+      $('ans').appendChild(a);
+    });
+    if(d.total>d.respuestas.length)$('ans').appendChild(el('p','muted','Se muestran las '+d.respuestas.length+' más recientes.'));
+    $('login').hidden=true;$('data').hidden=false;
+  }
+  // La página no guarda la clave: se pide cada vez.
+  $('login').onsubmit=function(e){
+    e.preventDefault();$('enter').disabled=true;$('msg').textContent='';
+    fetch('/panel-datos',{headers:{'x-panel-key':encodeURIComponent($('key').value)}}).then(function(r){
+      if(r.status===401)throw new Error('Esa clave no es, o falta configurarla en Netlify.');
+      if(r.status===429)throw new Error('Muchos intentos seguidos. Espera un minuto.');
+      if(!r.ok)throw new Error('No se pudo cargar. Intenta de nuevo.');
+      return r.json();
+    }).then(render).catch(function(x){
+      $('msg').textContent=x instanceof TypeError?'Sin conexión. Intenta de nuevo.':x.message;
+    }).then(function(){$('enter').disabled=false;$('key').value='';});
+  };
+})();
+</script>
+</body>
+</html>

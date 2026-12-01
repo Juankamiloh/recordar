@@ -207,6 +207,16 @@ nav button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 2px 0 var(--
 .steps li:last-child{border-bottom:0}
 .steps li::before{content:counter(step);flex:none;width:1.65rem;height:1.65rem;border-radius:999px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold);font-size:.85rem;font-weight:600}
 .steps .ico{width:19px;height:19px;vertical-align:-.25em;color:var(--gold)}
+.invite{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:1rem 1.1rem;margin:0 0 2rem}
+.invite[hidden]{display:none}
+.invite p{margin:0 0 .8rem;color:var(--muted);font-size:.95rem}
+.invite .invite-h{color:var(--ink);font-weight:700;font-size:1.05rem;margin:0 2.2rem .2rem 0}
+.invite .icon-btn{position:absolute;top:.35rem;right:.35rem;width:44px;height:44px;margin:0}
+#survey label{display:block;font-weight:600;margin:0 0 .35rem}
+#survey textarea,#survey input{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:.7rem .9rem;font-family:var(--sans);font-size:1.05rem;margin:0 0 .9rem}
+#survey textarea{min-height:4.6rem}
+.survey-err{font-weight:600;font-size:.92rem;margin:0 0 .75rem}
+.survey-err:empty{display:none}
 @keyframes sheet-in{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sheet[open]{animation:none}}
 /* En el plan gratis Netlify pone su burbuja abajo a la derecha: las pestañas suben para que no las tape. */
@@ -226,6 +236,7 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5C7 18 10 18.5 12 20c2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5.5h16v11h-8.5L7 20v-3.5H4z"/><path d="M8 9.5h8M8 12.8h5"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8.5v7M8.5 12h7"/></symbol>
   <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="12" cy="18.5" r=".8"/></symbol>
 </svg>
@@ -261,7 +272,7 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
       </div>
       <h2>Mira tu camino de fe</h2>
       <p>En la noche puedes escribir cómo lo viviste. Con el tiempo verás tu proceso: lo que Dios ha ido haciendo en ti.</p>
-      <p>Lo que escribes es privado y queda guardado solo en tu teléfono.</p>
+      <p>Tu diario es privado y queda guardado solo en tu teléfono.</p>
     </div>
 
     <div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
@@ -272,6 +283,12 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
   <section id="v-hoy" class="view on" aria-label="Hoy">
     <p class="date" id="today-date"></p>
     <div id="notice"></div>
+    <aside class="invite" id="invite" aria-labelledby="invite-h" hidden>
+      <button class="icon-btn" id="invite-no" aria-label="Ahora no"><svg class="ico" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+      <p class="invite-h" id="invite-h">¿Nos ayudas a mejorar Recordar hoy?</p>
+      <p>Cuéntanos qué te gusta y qué cambiarías. Toma menos de un minuto.</p>
+      <button class="btn gold" id="invite-yes">Responder</button>
+    </aside>
 
     <div id="ask" class="ask">
       <h1>¿Qué quieres recordar hoy?</h1>
@@ -348,9 +365,10 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
     <div class="group" style="margin-top:1.75rem">
       <button class="row" id="show-install"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-add"/></svg><span class="rl">Agregar a la pantalla de inicio</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="row" id="share"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share"/></svg><span class="rl">Compartir la app</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      <button class="row" id="show-survey"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chat"/></svg><span class="rl">Cuéntanos qué piensas</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <button class="row" id="show-intro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg><span class="rl">Ver la introducción</span><svg class="ico chev" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chev"/></svg></button>
     </div>
-    <p class="foot">Lo que escribes se guarda solo en este teléfono.</p>
+    <p class="foot">Tu diario se guarda solo en este teléfono. Con las notificaciones activas, tu frase del día también se guarda en el servidor para poder enviártela.</p>
     <p class="saved foot" id="share-msg" aria-live="polite"></p>
   </section>
 </main>
@@ -378,6 +396,30 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
     <li><span>Confirma y abre <b>Recordar hoy</b> desde el ícono nuevo.</span></li>
   </ol>
   <button class="btn gold" id="install-now" hidden>Instalar ahora</button>
+</dialog>
+
+<dialog class="sheet" id="survey" aria-labelledby="survey-h">
+  <div class="sheet-top">
+    <h2 id="survey-h">Cuéntanos qué piensas</h2>
+    <button class="icon-btn" id="survey-close" aria-label="Cerrar"><svg class="ico" viewBox="0 0 24 24"><use href="#i-x"/></svg></button>
+  </div>
+  <form id="survey-form">
+    <p class="sheet-sub">Responde lo que quieras, no tienes que llenar todo. Es anónimo si no pones tu nombre.</p>
+    <label for="sv-gusta">¿Qué te gusta de la app?</label>
+    <textarea id="sv-gusta" maxlength="1000"></textarea>
+    <label for="sv-noGusta">¿Qué no te gusta?</label>
+    <textarea id="sv-noGusta" maxlength="1000"></textarea>
+    <label for="sv-mejorar">¿Qué mejorarías?</label>
+    <textarea id="sv-mejorar" maxlength="1000"></textarea>
+    <label for="sv-nombre">Tu nombre (opcional)</label>
+    <input id="sv-nombre" maxlength="60" autocomplete="name">
+    <p class="survey-err" id="survey-err" role="alert"></p>
+    <button class="btn gold" id="survey-send" disabled>Enviar</button>
+  </form>
+  <div id="survey-done" hidden>
+    <p class="sheet-sub" role="status">¡Gracias! Tu respuesta nos ayuda a mejorar Recordar hoy.</p>
+    <button class="btn gold" id="survey-ok">Listo</button>
+  </div>
 </dialog>
 
 <nav><div>
@@ -701,6 +743,37 @@ body.nf-badge main{padding-bottom:calc(9rem + env(safe-area-inset-bottom,0px))}
   $('w-next').onclick=function(){if(slide<slides.length-1)showSlide(slide+1);else closeWelcome();};
   $('w-skip').onclick=closeWelcome;
   $('show-intro').onclick=openWelcome;
+
+  // ---------- Encuesta ----------
+  var SV=['gusta','noGusta','mejorar'];
+  function surveyReady(){$('survey-send').disabled=!SV.some(function(f){return $('sv-'+f).value.trim();});}
+  $('survey-form').addEventListener('input',surveyReady);
+  $('show-survey').onclick=function(){$('survey-form').hidden=false;$('survey-done').hidden=true;$('survey-err').textContent='';$('survey').showModal();};
+  // Mensajito: a quien ya escribió 3 días y no ha respondido, una vez al mes como mucho.
+  function maybeInvite(){
+    var sv=state.survey||{},wrote=Object.keys(state.days).filter(function(k){return state.days[k].intention;}).length;
+    if(sv.done||!state.welcomed||wrote<3||(sv.asked&&Date.now()-sv.asked<30*864e5))return;
+    state.survey={asked:Date.now()};save();$('invite').hidden=false;
+  }
+  $('invite-no').onclick=function(){$('invite').hidden=true;};
+  $('invite-yes').onclick=function(){$('show-survey').click();};
+  maybeInvite();
+  // El teléfono suele dejar la app abierta en segundo plano: al volver también se revisa.
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)maybeInvite();});
+  $('survey-close').onclick=$('survey-ok').onclick=function(){$('survey').close();};
+  $('survey-form').onsubmit=function(e){
+    e.preventDefault();
+    var btn=$('survey-send'),data={nombre:$('sv-nombre').value};
+    SV.forEach(function(f){data[f]=$('sv-'+f).value;});
+    btn.disabled=true;btn.textContent='Enviando…';$('survey-err').textContent='';
+    fetch('/encuesta',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}).then(function(r){
+      if(!r.ok)throw new Error();
+      state.survey={done:true};save();$('invite').hidden=true;
+      $('survey-form').reset();$('survey-form').hidden=true;$('survey-done').hidden=false;
+    }).catch(function(){
+      $('survey-err').textContent='No se pudo enviar. Revisa tu conexión e intenta de nuevo; lo que escribiste sigue aquí.';
+    }).then(function(){btn.textContent='Enviar';surveyReady();});
+  };
 
   // ---------- Agregar al inicio ----------
   var installEvent=null;

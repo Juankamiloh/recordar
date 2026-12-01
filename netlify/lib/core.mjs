@@ -3,6 +3,7 @@ import { getStore } from "@netlify/blobs";
 import { createHash } from "node:crypto";
 
 export const subs = () => getStore({ name: "subs", consistency: "strong" });
+export const feedback = () => getStore({ name: "feedback", consistency: "strong" });
 const config = () => getStore({ name: "config", consistency: "strong" });
 
 // Las llaves de notificación se crean solas la primera vez y quedan guardadas.
